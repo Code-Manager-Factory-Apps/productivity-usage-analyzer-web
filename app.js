@@ -49,7 +49,7 @@
     const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
     if (attrs) {
       for (const [k, v] of Object.entries(attrs)) {
-        if (v != null) node.setAttribute(k, String(v));
+        if (v != null) node.setAttribute(k === 'className' ? 'class' : k, String(v));
       }
     }
     for (const c of children) {
@@ -915,7 +915,7 @@
   // 5. Compact QR Code Encoder + Canvas Renderer & WebRTC P2P Hub
   // =========================================================================
 
-  // Minimal Byte-mode QR Code generator (Versions 1..14, ECC Level L)
+  // Minimal Byte-mode QR Code generator (Versions 1..40, ECC Level L)
   const QR = (function () {
     const EXP = new Uint8Array(512);
     const LOG = new Uint8Array(256);
@@ -981,15 +981,70 @@
       [17, 647, 28, 1, 107, 5, 108],
       [18, 721, 30, 5, 120, 1, 121],
       [19, 795, 28, 3, 113, 4, 114],
-      [20, 861, 28, 3, 107, 5, 108]
+      [20, 861, 28, 3, 107, 5, 108],
+      [21, 932, 28, 4, 116, 4, 117],
+      [22, 1006, 28, 2, 111, 7, 112],
+      [23, 1094, 30, 4, 121, 5, 122],
+      [24, 1174, 30, 6, 117, 4, 118],
+      [25, 1276, 26, 8, 106, 4, 107],
+      [26, 1370, 28, 10, 114, 2, 115],
+      [27, 1468, 30, 8, 122, 4, 123],
+      [28, 1531, 30, 3, 117, 10, 118],
+      [29, 1631, 30, 7, 116, 7, 117],
+      [30, 1735, 30, 5, 115, 10, 116],
+      [31, 1843, 30, 13, 115, 3, 116],
+      [32, 1955, 30, 17, 115, 0, 0],
+      [33, 2071, 30, 17, 115, 1, 116],
+      [34, 2191, 30, 13, 115, 6, 116],
+      [35, 2306, 30, 12, 121, 7, 122],
+      [36, 2434, 30, 6, 121, 14, 122],
+      [37, 2566, 30, 17, 122, 4, 123],
+      [38, 2702, 30, 4, 122, 18, 123],
+      [39, 2812, 30, 20, 117, 4, 118],
+      [40, 2956, 30, 19, 118, 6, 119]
     ];
 
     const ALIGN_POS = {
-      1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34],
-      7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50],
-      11: [6, 30, 54], 12: [6, 32, 58], 13: [6, 34, 62], 14: [6, 26, 46, 66],
-      15: [6, 26, 48, 70], 16: [6, 26, 50, 74], 17: [6, 30, 54, 78],
-      18: [6, 30, 56, 82], 19: [6, 30, 58, 86], 20: [6, 34, 62, 90]
+      1: [],
+      2: [6, 18],
+      3: [6, 22],
+      4: [6, 26],
+      5: [6, 30],
+      6: [6, 34],
+      7: [6, 22, 38],
+      8: [6, 24, 42],
+      9: [6, 26, 46],
+      10: [6, 28, 50],
+      11: [6, 30, 54],
+      12: [6, 32, 58],
+      13: [6, 34, 62],
+      14: [6, 26, 46, 66],
+      15: [6, 26, 48, 70],
+      16: [6, 26, 50, 74],
+      17: [6, 30, 54, 78],
+      18: [6, 30, 56, 82],
+      19: [6, 30, 58, 86],
+      20: [6, 34, 62, 90],
+      21: [6, 28, 50, 72, 94],
+      22: [6, 26, 50, 74, 98],
+      23: [6, 30, 54, 78, 102],
+      24: [6, 28, 54, 80, 106],
+      25: [6, 32, 58, 84, 110],
+      26: [6, 30, 58, 86, 114],
+      27: [6, 34, 62, 90, 118],
+      28: [6, 26, 50, 74, 98, 122],
+      29: [6, 30, 54, 78, 102, 126],
+      30: [6, 26, 52, 78, 104, 130],
+      31: [6, 30, 56, 82, 108, 134],
+      32: [6, 34, 60, 86, 112, 138],
+      33: [6, 30, 58, 86, 114, 142],
+      34: [6, 34, 62, 90, 118, 146],
+      35: [6, 30, 54, 78, 102, 126, 150],
+      36: [6, 24, 50, 76, 102, 128, 154],
+      37: [6, 28, 54, 80, 106, 132, 158],
+      38: [6, 32, 58, 84, 110, 136, 162],
+      39: [6, 26, 54, 82, 110, 138, 166],
+      40: [6, 30, 58, 86, 114, 142, 170]
     };
 
     function encode(text) {
@@ -1090,7 +1145,7 @@
       const ap = ALIGN_POS[ver] || [];
       for (const r of ap) {
         for (const c of ap) {
-          if (reserved[r][c]) continue;
+          if ((r === 6 && (c === 6 || c === size - 7)) || (r === size - 7 && c === 6)) continue;
           for (let dr = -2; dr <= 2; dr++) {
             for (let dc = -2; dc <= 2; dc++) {
               setMod(r + dr, c + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0), true);
@@ -1188,9 +1243,9 @@
         return false;
       }
       const size = grid.length;
-      const quiet = 3;
+      const quiet = 4;
       const total = size + quiet * 2;
-      const scale = Math.max(2, Math.floor(240 / total));
+      const scale = Math.max(4, Math.floor(480 / total));
       const dim = total * scale;
       canvas.width = dim;
       canvas.height = dim;
@@ -1228,8 +1283,38 @@
     return JSON.parse(new TextDecoder().decode(bytes));
   }
 
+  function validReport(r) {
+    const numeric = (obj, ...fields) => fields.every(k => Number.isFinite(obj?.[k]) && obj[k] >= 0);
+    const strings = (obj, ...fields) => fields.every(k => typeof obj?.[k] === 'string');
+    const rows = (items, check) => Array.isArray(items) && items.length <= 10000 && items.every(check);
+    return strings(r, 'name') && !('events' in r) &&
+      numeric(r, 'start', 'end', 'activeMs', 'idleMs', 'awayMs', 'idleCount', 'switches', 'perHour') &&
+      r.end >= r.start && [r.peak, r.fragmented].every(v => v === null || Number.isFinite(v)) &&
+      rows(r.focus, f => strings(f, 'app') && numeric(f, 'start', 'end') && f.end >= f.start) &&
+      rows(r.activities, a => strings(a, 'app', 'activity') && numeric(a, 'ms', 'keys', 'moves', 'clicks') && a.ms > 0) &&
+      rows(r.hours, h => numeric(h, 'at', 'activeMs', 'idleMs', 'switches')) &&
+      rows(r.hacks, h => strings(h, 'id', 'kind', 'title', 'evidence', 'fix', 'basis') && numeric(h, 'savedSec'));
+  }
+
   function createShareHub(onChange, onReport) {
     const peers = new Map();
+    // Only remember device labels and IDs. A reload requires a new handshake.
+    try {
+      const log = JSON.parse(localStorage.getItem(PEER_LOG_KEY) || '[]');
+      for (const { id, label } of log) {
+        if (typeof id === 'string' && typeof label === 'string') {
+          peers.set(id, { id, label, remembered: true, state: 'offline — pair again' });
+        }
+      }
+    } catch (_) { /* Storage may be unavailable. */ }
+
+    function saveDevices() {
+      const log = Array.from(peers.values()).filter(p => p.remembered).map(({ id, label }) => ({ id, label }));
+      try {
+        if (log.length) localStorage.setItem(PEER_LOG_KEY, JSON.stringify(log));
+        else localStorage.removeItem(PEER_LOG_KEY);
+      } catch (_) { /* Pairing still works in memory. */ }
+    }
 
     function notifyChange() {
       if (typeof onChange === 'function') onChange();
@@ -1238,6 +1323,9 @@
     function setupChannel(peer, dc) {
       peer.dc = dc;
       dc.onopen = () => {
+        if (peers.get(peer.id) !== peer) return;
+        peer.remembered = true;
+        saveDevices();
         peer.state = 'connected';
         notifyChange();
       };
@@ -1247,6 +1335,7 @@
       };
       dc.onmessage = (ev) => {
         try {
+          if (peers.get(peer.id) !== peer) return;
           const msg = JSON.parse(ev.data);
           if (msg && msg.type === 'report' && msg.report) {
             if (typeof onReport === 'function') onReport(msg.report, peer.id);
@@ -1279,12 +1368,13 @@
     }
 
     function makePeer(id, label) {
+      if (peers.get(id)?.pc) throw new Error('Already pairing with this device.');
       const pc = new RTCPeerConnection({
         iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
       });
       const peer = { id, label: label || id, pc, dc: null, state: 'pairing' };
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'connected') peer.state = 'connected';
+        if (pc.connectionState === 'connected' && peer.dc?.readyState === 'open') peer.state = 'connected';
         else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed' || pc.connectionState === 'closed') {
           peer.state = pc.connectionState;
         }
@@ -1340,7 +1430,7 @@
           throw new Error('Expected a Response (answer) room code.');
         }
         const peer = peers.get(data.id);
-        if (!peer) {
+        if (!peer?.pc) {
           throw new Error('No pending invite matches this response code.');
         }
         await peer.pc.setRemoteDescription({ type: 'answer', sdp: data.sdp });
@@ -1361,11 +1451,12 @@
         if (!peer) return;
         try {
           if (peer.dc) peer.dc.close();
-          peer.pc.close();
+          peer.pc?.close();
         } catch (_) {
           // Ignore
         }
         peers.delete(id);
+        saveDevices();
         notifyChange();
       },
       close() {
@@ -1552,13 +1643,12 @@
         return;
       }
       if (!dialogEl) {
-        Store.setConsent(true);
-        startRecording();
+        ctx.notify('Capture consent unavailable.');
         return;
       }
       dialogEl.replaceChildren(
-        el('div', { className: 'consent-box' },
-          el('h2', null, 'Local Capture Consent'),
+        el('div', { className: 'consent-card consent-box' },
+          el('h2', { id: 'consent-title' }, 'Local Capture Consent'),
           el('p', null, 'This web edition records only activity while this app is open:'),
           el('ul', null,
             el('li', null, 'Active view name and timestamps'),
@@ -1600,55 +1690,39 @@
       }
     }
 
-    let statsSpan = null;
+    const statsSpan = controlsEl.querySelector('.capture-intro p');
     function updateLiveStatsText() {
       if (!statsSpan) return;
       if (state === 'idle') {
-        statsSpan.textContent = 'Ready · counts only';
+        statsSpan.textContent = 'Only activity inside this app is counted.';
         return;
       }
       const elapsed = sessionEvents.reduce((s, e) => s + (e.end - e.at), 0) +
         (activeSlice ? Date.now() - activeSlice.at : 0);
-      statsSpan.textContent = `${state === 'paused' ? 'Paused' : 'Live'} · ${formatDuration(elapsed)} · ${totalKeys}k / ${totalClicks}c / ${switchesCount}sw`;
+      statsSpan.textContent = `${state === 'paused' ? 'Paused' : 'Live'} · ${formatDuration(elapsed)} · ${totalKeys} keys · ${totalMoves} moves · ${totalClicks} clicks · ${switchesCount} switches`;
     }
+
+    const start = controlsEl.querySelector('#capture-start');
+    const pause = controlsEl.querySelector('#capture-pause');
+    const stop = controlsEl.querySelector('#capture-stop');
+    start.onclick = askConsentAndStart;
+    pause.onclick = () => state === 'paused' ? resumeRecording() : pauseRecording();
+    stop.onclick = stopAndSave;
 
     function renderControls() {
-      if (!controlsEl) return;
-      statsSpan = el('span', { className: 'capture-meta muted' });
       updateLiveStatsText();
-
-      const buttons = [];
-      if (state === 'idle') {
-        buttons.push(
-          el('button', { type: 'button', className: 'btn primary', onClick: askConsentAndStart }, 'Start Capture')
-        );
-      } else if (state === 'recording') {
-        buttons.push(
-          el('button', { type: 'button', className: 'btn', onClick: pauseRecording }, 'Pause'),
-          el('button', { type: 'button', className: 'btn primary', onClick: stopAndSave }, 'Stop & Save')
-        );
-      } else {
-        buttons.push(
-          el('button', { type: 'button', className: 'btn primary', onClick: resumeRecording }, 'Resume'),
-          el('button', { type: 'button', className: 'btn', onClick: stopAndSave }, 'Stop & Save')
-        );
-      }
-
-      controlsEl.replaceChildren(
-        el('div', { className: 'capture-bar' },
-          el('div', { className: 'capture-status' },
-            el('span', { className: 'eyebrow' }, state === 'recording' ? '● Recording' : state === 'paused' ? '❚❚ Paused' : 'Web Capture'),
-            statsSpan
-          ),
-          el('div', { className: 'capture-actions' }, ...buttons)
-        )
-      );
+      const idle = state === 'idle';
+      start.disabled = !idle;
+      pause.disabled = stop.disabled = idle;
+      pause.textContent = state === 'paused' ? 'Resume' : 'Pause';
+      stop.textContent = idle ? 'Stop' : 'Stop & Save';
+      controlsEl.querySelector('.eyebrow').textContent = idle ? 'A SESSION, WHEN YOU’RE READY' : state.toUpperCase();
+      const method = state === 'recording' ? 'addEventListener' : 'removeEventListener';
+      document[method]('keydown', onKeyDown, true);
+      document[method]('mousemove', onMouseMove);
+      document[method]('click', onClick, true);
+      document[method]('visibilitychange', onVisibilityChange);
     }
-
-    document.addEventListener('keydown', onKeyDown, true);
-    document.addEventListener('mousemove', onMouseMove, { passive: true });
-    document.addEventListener('click', onClick, true);
-    document.addEventListener('visibilitychange', onVisibilityChange);
 
     renderControls();
 
@@ -1664,12 +1738,13 @@
           updateLiveStatsText();
         }
       },
-      destroy() {
+      discard() {
         clearInterval(tickTimer);
-        document.removeEventListener('keydown', onKeyDown, true);
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('click', onClick, true);
-        document.removeEventListener('visibilitychange', onVisibilityChange);
+        tickTimer = activeSlice = null;
+        sessionEvents = [];
+        switchesCount = totalKeys = totalMoves = totalClicks = lastInputAt = lastMoveAt = 0;
+        state = 'idle';
+        renderControls();
       }
     };
   }
@@ -1784,7 +1859,7 @@
       return el('div', { className: 'act-row' },
         el('div', { className: 'act-meta' },
           el('strong', null, `${a.app} · ${a.activity}`),
-          el('span', { className: 'tabular' }, `${formatDuration(a.ms)} · ${a.keys}k (${kpm}/m) · ${a.clicks}c (${cpm}/m)`)
+          el('span', { className: 'tabular' }, `${formatDuration(a.ms)} · ${a.keys} keys (${kpm}/m) · ${a.moves} moves (${Math.round(a.moves / mins)}/m) · ${a.clicks} clicks (${cpm}/m)`)
         ),
         el('div', { className: 'bar-track' },
           el('div', { className: 'bar-fill', style: `width:${pct}%` })
@@ -1807,7 +1882,7 @@
           el('div', { className: 'hour-bar', style: `height:${Math.max(4, actPct)}%` })
         ),
         el('div', { className: 'hour-label tabular' }, formatHour(h.at).slice(0, 2)),
-        el('div', { className: 'hour-sub muted' }, tag || `${h.switches}sw`)
+        el('div', { className: tag === 'Peak' ? 'hour-sub muted peak' : 'hour-sub muted' }, tag || `${h.switches}sw`)
       );
     });
 
@@ -1821,7 +1896,15 @@
         headerPanel,
         kpis,
         hacksSection,
-        el('div', { className: 'report-split' }, actSection, hoursSection)
+        el('div', { className: 'report-split' }, actSection, hoursSection),
+        el('section', { className: 'panel focus-list' },
+          el('h3', null, 'Longest uninterrupted focus blocks'),
+          ...report.focus.map(f => el('div', { className: 'focus-row' },
+            el('strong', null, f.app),
+            el('span', null, `${formatTime(f.start)} – ${formatTime(f.end)} · ${formatDuration(f.end - f.start)}`)
+          )),
+          report.focus.length ? null : el('p', { className: 'muted' }, 'No focus blocks.')
+        )
       )
     );
   }
@@ -1847,19 +1930,23 @@
 
     // Responsive SVG trend chart (switch rate per hour across sessions)
     const chrono = reports.slice().reverse();
-    let chartNode = el('p', { className: 'muted' }, 'Add at least 2 sessions to view trend lines.');
-    if (chrono.length >= 2) {
+    let chartNode = el('p', { className: 'muted' }, 'Add a session to view your trend.');
+    if (chrono.length >= 1) {
       const w = 560;
       const h = 160;
       const pad = 28;
       const maxRate = Math.max(10, ...chrono.map((r) => r.report.perHour));
       const pts = chrono.map((r, i) => {
-        const x = pad + (i / (chrono.length - 1)) * (w - pad * 2);
+        // A single saved session is still useful trend data. Center its point
+        // instead of dividing by zero or hiding the chart entirely.
+        const x = chrono.length === 1
+          ? w / 2
+          : pad + (i / (chrono.length - 1)) * (w - pad * 2);
         const y = h - pad - (r.report.perHour / maxRate) * (h - pad * 2);
         return { x, y, r };
       });
       const polyPoints = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, className: 'trend-svg', role: 'img', 'aria-label': 'Switch rate trend chart' },
+      const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, className: 'trend-svg', style: 'width:min(100%, 560px);height:160px;flex:none', role: 'img', 'aria-label': 'Switch rate trend chart' },
         svgEl('line', { x1: pad, y1: h - pad, x2: w - pad, y2: h - pad, stroke: '#dce4df', 'stroke-width': 1 }),
         svgEl('polyline', { fill: 'none', stroke: '#006958', 'stroke-width': 3, points: polyPoints }),
         ...pts.map((p) => svgEl('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 5, fill: '#f5be59', stroke: '#172e2b', 'stroke-width': 1.5 }))
@@ -1963,6 +2050,7 @@
               type: 'button',
               className: 'btn',
               onClick: () => {
+                ctx.resetControllers();
                 Store.clearAll();
                 ctx.sessions.length = 0;
                 ctx.selected = null;
@@ -1982,29 +2070,28 @@
     let answerToken = '';
     let statusMsg = '';
     let scanStop = null;
+    let scanGeneration = 0;
+    let resetGeneration = 0;
+
+    async function copyCode(token, label) {
+      try {
+        await navigator.clipboard.writeText(token);
+        ctx.notify(label + ' copied.');
+      } catch (_) {
+        ctx.notify('Clipboard unavailable. Select and copy the code manually.');
+      }
+    }
 
     function stopScan() {
+      scanGeneration++;
       if (scanStop) {
         scanStop();
         scanStop = null;
       }
     }
 
-    function render(root) {
+    function refreshPeers(root) {
       const peers = hub.peers();
-      const offerCanvas = el('canvas', { className: 'qr-canvas' });
-      const answerCanvas = el('canvas', { className: 'qr-canvas' });
-      const pasteInput = el('textarea', {
-        className: 'share-input',
-        rows: 3,
-        placeholder: 'Paste a PUA1:... room code from your friend here'
-      });
-      const videoEl = el('video', { className: 'qr-video', playsinline: '', muted: '' });
-      videoEl.style.display = 'none';
-
-      if (inviteToken) QR.draw(offerCanvas, inviteToken);
-      if (answerToken) QR.draw(answerCanvas, answerToken);
-
       const peerRows = peers.length
         ? peers.map((p) =>
             el('div', { className: 'panel peer-row' },
@@ -2036,6 +2123,29 @@
           )
         : [el('p', { className: 'muted' }, 'No paired devices yet.')];
 
+      root.querySelector('.peers-title').textContent = `Paired Devices (${peers.length})`;
+      root.querySelector('.peers-list').replaceChildren(...peerRows);
+    }
+
+    function render(root) {
+      if (ctx.view !== 'share') return;
+      stopScan();
+      const generation = resetGeneration;
+      const previous = root.querySelector('.share-input')?.value || '';
+      const offerCanvas = el('canvas', { className: 'qr-canvas' });
+      const answerCanvas = el('canvas', { className: 'qr-canvas' });
+      const pasteInput = el('textarea', {
+        className: 'share-input',
+        rows: 3,
+        placeholder: 'Paste a PUA1:... room code from your friend here'
+      });
+      const videoEl = el('video', { className: 'qr-video', playsinline: '', muted: '' });
+      videoEl.style.display = 'none';
+      pasteInput.value = previous;
+
+      if (inviteToken) QR.draw(offerCanvas, inviteToken);
+      if (answerToken) QR.draw(answerCanvas, answerToken);
+
       root.replaceChildren(
         el('div', { className: 'share' },
           el('section', { className: 'panel' },
@@ -2053,10 +2163,13 @@
                     try {
                       statusMsg = 'Creating invite code...';
                       render(root);
-                      inviteToken = await hub.offer();
+                      const token = await hub.offer();
+                      if (generation !== resetGeneration) return;
+                      inviteToken = token;
                       statusMsg = 'Invite ready — share QR or code with friend.';
                       render(root);
                     } catch (err) {
+                      if (generation !== resetGeneration) return;
                       statusMsg = 'Error: ' + err.message;
                       render(root);
                     }
@@ -2068,10 +2181,7 @@
                   el('button', {
                     type: 'button',
                     className: 'btn',
-                    onClick: () => {
-                      navigator.clipboard?.writeText(inviteToken);
-                      ctx.notify('Invite code copied.');
-                    }
+                    onClick: () => copyCode(inviteToken, 'Invite code')
                   }, 'Copy Invite')
                 ) : null
               ),
@@ -2085,17 +2195,21 @@
                     onClick: async () => {
                       try {
                         const tok = pasteInput.value.trim();
-                        if (!tok) return;
+                        if (!tok) return ctx.notify('Paste or scan a room code first.');
                         const parsed = decodeToken(tok);
                         if (parsed.t === 'offer') {
-                          answerToken = await hub.answer(tok);
+                          const token = await hub.answer(tok);
+                          if (generation !== resetGeneration) return;
+                          answerToken = token;
                           statusMsg = 'Response code created — send it back to Host.';
                         } else if (parsed.t === 'answer') {
                           await hub.finish(tok);
+                          if (generation !== resetGeneration) return;
                           statusMsg = 'Pairing completed! You can now send reports.';
-                        }
+                        } else throw new Error('Unknown room code type.');
                         render(root);
                       } catch (err) {
+                        if (generation !== resetGeneration) return;
                         statusMsg = 'Error: ' + err.message;
                         render(root);
                       }
@@ -2115,21 +2229,26 @@
                         render(root);
                         return;
                       }
+                      const scan = ++scanGeneration;
                       try {
                         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                        const release = () => stream.getTracks().forEach(t => t.stop());
+                        if (scan !== scanGeneration) return release();
+                        scanStop = () => {
+                          release();
+                          videoEl.srcObject = null;
+                          videoEl.style.display = 'none';
+                        };
                         videoEl.srcObject = stream;
                         videoEl.style.display = 'block';
                         await videoEl.play();
+                        if (scan !== scanGeneration) return;
                         const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-                        let active = true;
-                        scanStop = () => {
-                          active = false;
-                          stream.getTracks().forEach((t) => t.stop());
-                        };
                         const loop = async () => {
-                          if (!active) return;
+                          if (scan !== scanGeneration) return;
                           try {
                             const codes = await detector.detect(videoEl);
+                            if (scan !== scanGeneration) return;
                             if (codes.length > 0 && codes[0].rawValue) {
                               pasteInput.value = codes[0].rawValue;
                               stopScan();
@@ -2144,6 +2263,7 @@
                         };
                         requestAnimationFrame(loop);
                       } catch (err) {
+                        if (scan !== scanGeneration) return;
                         statusMsg = 'Camera access denied — paste the room code instead.';
                         render(root);
                       }
@@ -2157,26 +2277,28 @@
                   el('button', {
                     type: 'button',
                     className: 'btn',
-                    onClick: () => {
-                      navigator.clipboard?.writeText(answerToken);
-                      ctx.notify('Response code copied.');
-                    }
+                    onClick: () => copyCode(answerToken, 'Response code')
                   }, 'Copy Response')
                 ) : null
               )
             )
           ),
           el('section', { className: 'panel' },
-            el('h3', null, `Paired Devices (${peers.length})`),
-            el('div', { className: 'peers-list' }, ...peerRows)
+            el('h3', { className: 'peers-title' }),
+            el('div', { className: 'peers-list' })
           )
         )
       );
+      refreshPeers(root);
     }
 
     return {
       render,
+      refreshPeers,
+      stopScan,
       destroy() {
+        resetGeneration++;
+        inviteToken = answerToken = statusMsg = '';
         stopScan();
         hub.close();
       }
@@ -2211,6 +2333,7 @@
       Store.saveAll(initialSessions);
     }
 
+    let statusTimer;
     let captureCtrl = null;
     let shareCtrl = null;
 
@@ -2219,10 +2342,13 @@
       selected: initialSessions[initialSessions.length - 1] || null,
       report: null,
       view: 'overview',
+      resetControllers() {
+        captureCtrl.discard();
+        shareCtrl.destroy();
+      },
       go(view) {
         const valid = ['overview', 'weekly', 'privacy', 'share'];
         ctx.view = valid.includes(view) ? view : 'overview';
-        if (captureCtrl) captureCtrl.setView(ctx.view);
         redraw();
       },
       select(id) {
@@ -2230,7 +2356,6 @@
         ctx.selected = found;
         ctx.report = found ? analyze(found) : null;
         ctx.view = 'overview';
-        if (captureCtrl) captureCtrl.setView(ctx.view);
         redraw();
       },
       save(session) {
@@ -2262,15 +2387,20 @@
         ctx.notify('Loaded built-in sample sessions.');
       },
       receive(report) {
+        if (!validReport(report)) {
+          ctx.notify('Invalid shared report. The current session was kept.');
+          return;
+        }
         ctx.selected = null;
         ctx.report = report;
         ctx.view = 'overview';
-        if (captureCtrl) captureCtrl.setView(ctx.view);
         redraw();
         ctx.notify(`Received shared report: ${report.name || 'Peer Report'}`);
       },
       notify(message) {
-        if (statusEl) statusEl.textContent = String(message || '');
+        clearTimeout(statusTimer);
+        statusEl.textContent = String(message || '');
+        statusTimer = setTimeout(() => { statusEl.textContent = ''; }, 6000);
       }
     };
 
@@ -2278,11 +2408,12 @@
 
     const hub = createShareHub(
       () => {
-        if (ctx.view === 'share') redraw();
+        if (ctx.view === 'share') shareCtrl.refreshPeers(viewRoot);
       },
       (report) => ctx.receive(report)
     );
     shareCtrl = mountShare(ctx, hub);
+    window.addEventListener('pagehide', shareCtrl.stopScan);
 
     function syncChrome() {
       if (navEl) {
@@ -2290,7 +2421,7 @@
         for (const item of items) {
           const active = item.dataset.view === ctx.view;
           item.setAttribute('aria-current', active ? 'page' : 'false');
-          item.classList.toggle('active', active);
+          item.classList.toggle('is-active', active);
         }
       }
       if (sessionSelect) {
@@ -2315,6 +2446,9 @@
     function redraw() {
       syncChrome();
       if (!viewRoot) return;
+      document.querySelector('.welcome-row').hidden = ctx.view !== 'overview';
+      if (ctx.view !== 'share') shareCtrl.stopScan();
+      captureCtrl?.setView(ctx.view);
       if (ctx.view === 'weekly') renderWeekly(viewRoot, ctx);
       else if (ctx.view === 'privacy') renderPrivacy(viewRoot, ctx);
       else if (ctx.view === 'share') shareCtrl.render(viewRoot);
@@ -2322,7 +2456,7 @@
     }
 
     if (navEl) {
-      navEl.addEventListener('click', (e) => {
+      document.addEventListener('click', (e) => {
         const target = e.target.closest('[data-view]');
         if (!target) return;
         e.preventDefault();
