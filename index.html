@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f1">
+    <meta name="description" content="A private, on-device view of your work habits, focus, and activity.">
+    <title>Daymark — Productivity Usage Analyzer</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="Main sidebar">
+        <a class="brand" href="#overview" aria-label="Daymark home" data-view="overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none"><path d="M18 3.5 31 11v14L18 32.5 5 25V11L18 3.5Z" fill="currentColor"/><path d="M11 19.1 15.4 23 25 13" stroke="#F5F6F1" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="brand-name">daymark<span>WORK RHYTHM</span></span>
+        </a>
+
+        <div class="rail-label">YOUR SPACE</div>
+        <nav id="nav" class="nav" aria-label="Primary navigation">
+          <button class="nav-link is-active" type="button" data-view="overview" aria-current="page"><span class="nav-icon" aria-hidden="true">◫</span>Overview</button>
+          <button class="nav-link" type="button" data-view="weekly"><span class="nav-icon" aria-hidden="true">▥</span>Weekly rhythm</button>
+          <button class="nav-link" type="button" data-view="privacy"><span class="nav-icon" aria-hidden="true">◈</span>Privacy</button>
+          <button class="nav-link" type="button" data-view="share"><span class="nav-icon" aria-hidden="true">⌁</span>Share report</button>
+        </nav>
+
+        <div class="rail-spacer"></div>
+        <div class="local-card">
+          <span class="local-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 16 5v4.7c0 3.5-2.5 6.1-6 7.8-3.5-1.7-6-4.3-6-7.8V5l6-2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m7.2 9.8 1.8 1.8 3.8-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><strong>Private by design</strong><span>Your activity stays here</span></div>
+          <span class="local-dot" aria-label="Local storage"></span>
+        </div>
+        <div class="rail-foot">A clearer picture of your day.</div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar-context"><span class="live-dot"></span><span>ON-DEVICE WORKSPACE</span></div>
+          <div class="topbar-actions">
+            <label class="select-wrap" for="session"><span class="sr-only">Choose a session</span>
+              <select id="session" aria-label="Choose a session"><option value="">Choose a session</option></select>
+              <span class="select-chevron" aria-hidden="true">⌄</span>
+            </label>
+            <button id="import" class="btn import-btn" type="button"><span aria-hidden="true">↥</span> Import log</button>
+            <input id="file" class="sr-only" type="file" accept=".csv,.json,text/csv,application/json" aria-label="Choose a CSV or JSON activity log">
+          </div>
+        </header>
+
+        <main id="view" class="workspace" tabindex="-1">
+          <section class="welcome-row" aria-labelledby="page-title">
+            <div>
+              <div class="eyebrow">YOUR WORK, IN CONTEXT</div>
+              <h1 id="page-title">Make room for <em>deep work.</em></h1>
+              <p class="welcome-copy">See how your time moves, then find small changes that give some of it back.</p>
+            </div>
+            <button id="sample" class="btn primary sample-btn" type="button"><span aria-hidden="true">✳</span> Explore sample day</button>
+          </section>
+
+          <section class="capture panel" id="capture" aria-labelledby="capture-title">
+            <div class="capture-intro">
+              <div class="capture-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              <div><div class="eyebrow">A SESSION, WHEN YOU’RE READY</div><h2 id="capture-title">Capture this workspace</h2><p>We can see activity only inside this app. Start when you’re ready to work.</p></div>
+            </div>
+            <div class="capture-controls" role="group" aria-label="Capture controls">
+              <button class="btn primary capture-start" id="capture-start" type="button"><span class="record-dot" aria-hidden="true"></span> Start capture</button>
+              <button class="btn capture-pause" id="capture-pause" type="button" disabled><span aria-hidden="true">Ⅱ</span> Pause</button>
+              <button class="btn capture-stop" id="capture-stop" type="button" disabled><span aria-hidden="true">■</span> Stop</button>
+            </div>
+            <div class="capture-note"><span aria-hidden="true">◉</span> Counts activity, never the words you type</div>
+          </section>
+
+          <section class="overview-stage" aria-label="Session overview">
+            <div class="section-heading"><div><div class="eyebrow">A STARTING POINT</div><h2>Your workday, made visible</h2></div><span class="quiet-pill"><span class="quiet-dot"></span> Ready when you are</span></div>
+            <div class="empty-panel panel">
+              <div class="empty-art" aria-hidden="true">
+                <div class="art-halo"></div>
+                <div class="art-card art-card-back"><span></span><i></i><i></i></div>
+                <div class="art-card art-card-front"><div class="art-card-top"><span></span><span></span></div><div class="art-chart"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="art-baseline"></div></div>
+                <div class="art-sparkle sparkle-one">✳</div><div class="art-sparkle sparkle-two">·</div>
+              </div>
+              <h3>Every pattern starts with a day.</h3>
+              <p>Load a sample to see focus blocks, app switching, idle time, and practical ideas shaped by the activity.</p>
+              <button class="btn primary empty-action" type="button" data-action="sample">Show me a sample day <span aria-hidden="true">↗</span></button>
+              <div class="empty-foot"><span>OR</span><button class="text-action" type="button" data-action="import">Bring in a CSV or JSON log</button></div>
+            </div>
+          </section>
+
+          <footer class="workspace-foot"><span>Only this workspace is visible to Daymark.</span><button class="text-action" type="button" data-view="privacy">How your data is handled <span aria-hidden="true">↗</span></button></footer>
+        </main>
+      </div>
+    </div>
+
+    <div id="status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <dialog id="consent" class="capture consent-dialog" aria-labelledby="consent-title">
+      <form method="dialog" class="consent-card">
+        <div class="consent-mark" aria-hidden="true">◈</div>
+        <div class="eyebrow">BEFORE YOU BEGIN</div>
+        <h2 id="consent-title">You’re in control of capture.</h2>
+        <p>Daymark records time in this app, app-view changes, and counts of typing and pointer activity. It never saves typed text, screenshots, or activity outside this app.</p>
+        <p class="consent-local"><span aria-hidden="true">⌂</span> Your session is processed and stored on this device.</p>
+        <div class="consent-actions"><button class="btn" value="cancel" type="submit">Not now</button><button class="btn primary" id="consent-continue" value="continue" type="submit">I understand, start capture</button></div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
